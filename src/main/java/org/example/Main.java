@@ -24,6 +24,7 @@ public class Main {
 
         String flatsFile = "flats.csv";
         String paymentsFile = "payments.csv";
+        String expensesDirectory = "expenses";
 
         String command = args[1];
 
@@ -74,7 +75,7 @@ public class Main {
         Factory factory = new Factory();
 
         try {
-            processFile(reader, flatsFile, paymentsFile, command, month, flatId, factory);
+            processFile(reader, flatsFile, paymentsFile, expensesDirectory,command, month, flatId, factory);
         } catch (Exception e) {
             logger.log(Level.SEVERE,
                     "Error processing file: " + flatsFile, e);
@@ -85,6 +86,7 @@ public class Main {
             CSVReader reader,
             String flatsFile,
             String paymentsFile,
+            String expensesDirectory,
             String command,
             String month,
             String flatId, Factory factory) throws Exception {
@@ -92,9 +94,12 @@ public class Main {
         // Ανάγνωση αρχείων
         reader.readFlats(flatsFile, factory);
         reader.readPayments(paymentsFile, factory);
+        reader.readExpensesDirectory(expensesDirectory, factory);
 
-        List<Flat> flats = factory.getFlats();
+        Map<String, Flat> flats = factory.getFlats();
         List<Payment> payments = factory.getPayments();
+        List<Expense> expenses = factory.getExpenses();
+
 
         switch (command) {
             case "check":
@@ -117,13 +122,17 @@ public class Main {
         }
 
         // Εμφάνιση διαμερισμάτων
-        for (Flat flat : flats) {
+        for (Flat flat : flats.values()) {
             System.out.println(flat);
         }
 
         // Εμφανιση payments
         for (Payment payment : payments) {
             System.out.println(payment);
+        }
+        // Εμφανιση expenses
+        for (Expense expense: expenses) {
+            System.out.println(expense);
         }
 
     }
