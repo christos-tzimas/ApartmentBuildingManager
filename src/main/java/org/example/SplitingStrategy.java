@@ -1,5 +1,5 @@
 package org.example;
 
 public interface SplitingStrategy {
-    void split();
+    int getWeight(Flat flat);
 }

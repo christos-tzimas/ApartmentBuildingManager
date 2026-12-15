@@ -1,5 +1,8 @@
 package org.example;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Flat {
 
     private String id;
@@ -9,9 +12,9 @@ public class Flat {
     private Milimeters generalMilimeters;
     private Milimeters elevatorMilimeters;
     private Milimeters heatMilimeters;
+    private List<Expense> expenses;
 
-    public Flat() {
-    }
+    public Flat() { }
 
     public Flat(String id, Integer floor, Person owner, Person renter, Milimeters generalMilimeters, Milimeters elevatorMilimeters, Milimeters heatMilimeters) {
         this.id = id;
@@ -21,6 +24,7 @@ public class Flat {
         this.generalMilimeters = generalMilimeters;
         this.elevatorMilimeters = elevatorMilimeters;
         this.heatMilimeters = heatMilimeters;
+        expenses = new ArrayList<>();
     }
 
     // Getters and Setters
@@ -80,6 +84,12 @@ public class Flat {
         this.heatMilimeters = heatMilimeters;
     }
 
+    public void addExpense(Expense expense) {
+        expenses.add(expense);
+    }
+
+    public List<Expense> getExpenses() {return expenses;}
+
     @Override
     public String toString() {
         return "Flat{" +
@@ -87,9 +97,10 @@ public class Flat {
                 ", floor=" + floor +
                 ", owner=" + owner +
                 ", renter=" + renter +
-                ", generalMilimeters=" + generalMilimeters.getValue() +
-                ", elevatorMilimeters=" + elevatorMilimeters.getValue() +
-                ", heatMilimeters=" + heatMilimeters.getValue() +
+                ", generalMilimeters=" + generalMilimeters +
+                ", elevatorMilimeters=" + elevatorMilimeters +
+                ", heatMilimeters=" + heatMilimeters +
+                ", expenses=" + expenses +
                 '}';
     }
 }

@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class CSVReader {
 
@@ -26,7 +27,7 @@ public class CSVReader {
                 Milimeters elevator = new Milimeters(Integer.parseInt(data[5]));
                 Milimeters heat = new Milimeters(Integer.parseInt(data[6]));
 
-                Flat flat = flatFactory.getOrCreateFlat(id, floor, owner, renter, general, elevator, heat);
+                Flat flat = flatFactory.createFlat(id, floor, owner, renter, general, elevator, heat,new ArrayList<>());
             }
 
         } catch (IOException e) {
@@ -95,14 +96,14 @@ public class CSVReader {
                 Person personWhoPays = null;
 
                 if (person.equals("ΕΝΟΙΚΟΣ")) {
-                    for (Flat flat : factory.getFlats().values()) {
+                    for (Flat flat : factory.getFlats()) {
                         if (flat.getRenter() != null) {
                             personWhoPays = flat.getRenter();
                             break;
                         }
                     }
                 } else {
-                for (Flat flat : factory.getFlats().values()) {
+                for (Flat flat : factory.getFlats()) {
                     if (flat.getOwner() != null) {
                         personWhoPays = flat.getOwner();
                         break;

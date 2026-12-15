@@ -1,6 +1,8 @@
 package org.example;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 public class Expense {
     private String date;
@@ -9,7 +11,10 @@ public class Expense {
     private Key key;
     private Person personWhoPays;
 
+    private List<Share> shares;
+
     public Expense() {
+        shares = new ArrayList<>();
     }
 
     public Expense(String date, String description, Double cost, Key key, Person personWhoPays) {
@@ -61,6 +66,17 @@ public class Expense {
         this.personWhoPays = personWhoPays;
     }
 
+    public List<Share> getShares() {
+        return shares;
+    }
+
+    public void setShares(List<Share> shares) {
+        this.shares = shares;
+    }
+
+    public void addShare(Share share) { shares.add(share);
+    }
+
     @Override
     public String toString() {
         return "Expense{" +
@@ -69,6 +85,7 @@ public class Expense {
                 ", cost=" + cost +
                 ", key=" + key +
                 ", personWhoPays=" + personWhoPays +
+                ", shares=" + shares +
                 '}';
     }
 }

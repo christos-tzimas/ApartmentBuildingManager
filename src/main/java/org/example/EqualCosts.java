@@ -1,7 +1,11 @@
 package org.example;
 
-public class EqualCosts implements SplitingStrategy{
+import java.util.HashMap;
+import java.util.Map;
 
+public class EqualCosts implements SplitingStrategy{
     @Override
-    public void split(){}
+    public int getWeight(Flat flat) {
+        return 1;
+    }
 }

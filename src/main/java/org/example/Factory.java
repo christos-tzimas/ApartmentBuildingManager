@@ -6,16 +6,25 @@ import java.util.List;
 import java.util.Map;
 
 public class Factory {
-    private Map<String ,Flat> flats = new HashMap<>();
+    private List<Flat> flats = new ArrayList<>();
     private List<Payment> payments = new ArrayList<>();
     private List<Expense> expenses = new ArrayList<>();
 
-    public Flat getOrCreateFlat(String id, Integer floor, Person owner, Person renter, Milimeters general, Milimeters elevator, Milimeters heat) {
-        if (flats.containsKey(id)) {
-            return flats.get(id);
+    public Flat createFlat(String id, Integer floor, Person owner, Person renter,
+                           Milimeters generalMilimeters, Milimeters elevatorMilimeters,
+                           Milimeters heatMilimeters, List<Share> initialShares) {
+
+        // Checks if the flat already exists
+        for (Flat flat : flats) {
+            if (flat.getId().equals(id)) {
+                return flat;
+            }
         }
-        Flat flat = new Flat(id, floor, owner, renter, general, elevator, heat);
-        flats.put(id, flat);
+        Flat flat = new Flat(id, floor, owner, renter,
+                generalMilimeters, elevatorMilimeters,
+                heatMilimeters, initialShares);
+
+        flats.add(flat);
         return flat;
     }
 
@@ -50,7 +59,7 @@ public class Factory {
         return expense;
     }
 
-    public Map<String, Flat> getFlats() { return flats; }
+    public List<Flat> getFlats() { return flats; }
     public List<Payment> getPayments() { return payments; }
     public List<Expense> getExpenses() { return expenses; }
 
