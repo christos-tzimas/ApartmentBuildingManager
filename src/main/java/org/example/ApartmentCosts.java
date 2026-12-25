@@ -1,5 +1,9 @@
 package org.example;
 
+import org.example.model.Flat;
+
+// ApartmentCosts = Strategy5
+
 public class ApartmentCosts implements SplitingStrategy {
 
     private String apartmentId;

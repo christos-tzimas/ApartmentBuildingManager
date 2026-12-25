@@ -1,23 +1,16 @@
-package org.example;
-
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+package org.example.model;
 
 public class Expense {
     private String date;
     private String description ;
-    private Double cost;
+    private Long cost;
     private Key key;
-    private Person personWhoPays;
-
-    private List<Share> shares;
+    private String personWhoPays;
 
     public Expense() {
-        shares = new ArrayList<>();
     }
 
-    public Expense(String date, String description, Double cost, Key key, Person personWhoPays) {
+    public Expense(String date, String description, Long cost, Key key, String personWhoPays) {
         this.date = date;
         this.description = description;
         this.cost = cost;
@@ -42,11 +35,11 @@ public class Expense {
         this.description = description;
     }
 
-    public Double getCost() {
+    public Long getCost() {
         return cost;
     }
 
-    public void setCost(Double cost) {
+    public void setCost(Long cost) {
         this.cost = cost;
     }
 
@@ -58,24 +51,14 @@ public class Expense {
         this.key = key;
     }
 
-    public Person getPersonWhoPays() {
+    public String getPersonWhoPays() {
         return personWhoPays;
     }
 
-    public void setPersonWhoPays(Person personWhoPays) {
+    public void setPersonWhoPays(String personWhoPays) {
         this.personWhoPays = personWhoPays;
     }
 
-    public List<Share> getShares() {
-        return shares;
-    }
-
-    public void setShares(List<Share> shares) {
-        this.shares = shares;
-    }
-
-    public void addShare(Share share) { shares.add(share);
-    }
 
     @Override
     public String toString() {
@@ -85,7 +68,6 @@ public class Expense {
                 ", cost=" + cost +
                 ", key=" + key +
                 ", personWhoPays=" + personWhoPays +
-                ", shares=" + shares +
                 '}';
     }
 }

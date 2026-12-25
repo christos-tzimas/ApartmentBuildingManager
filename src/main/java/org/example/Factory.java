@@ -1,18 +1,19 @@
 package org.example;
 
+import org.example.model.*;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class Factory {
-    private List<Flat> flats = new ArrayList<>();
+    private List<Flat>    flats = new ArrayList<>();
     private List<Payment> payments = new ArrayList<>();
     private List<Expense> expenses = new ArrayList<>();
 
     public Flat createFlat(String id, Integer floor, Person owner, Person renter,
                            Milimeters generalMilimeters, Milimeters elevatorMilimeters,
-                           Milimeters heatMilimeters, List<Share> initialShares) {
+                           Milimeters heatMilimeters) {
 
         // Checks if the flat already exists
         for (Flat flat : flats) {
@@ -22,27 +23,19 @@ public class Factory {
         }
         Flat flat = new Flat(id, floor, owner, renter,
                 generalMilimeters, elevatorMilimeters,
-                heatMilimeters, initialShares);
+                heatMilimeters);
 
         flats.add(flat);
         return flat;
     }
 
-    public Payment createPayment(String date, String apartment_id, Double cost) {
-        // Checks if the expense already exists
-        for (Payment payment : payments) {
-            if (payment.getDate().equals(date)
-                    && payment.getApartment_id().equals(apartment_id)
-                    && payment.getCost().equals(cost)) {
-                return payment;
-            }
-        }
+    public Payment createPayment(LocalDate date, String apartment_id, long cost) {
         Payment payment = new Payment(date, apartment_id, cost);
         payments.add(payment);
         return payment;
     }
 
-    public Expense createExpense(String date, String description, Double cost, Key key, Person personWhoPays) {
+    public Expense createExpense(String date, String description, Long cost, Key key, String personWhoPays) {
         // Checks if the expense already exists
         for (Expense expense : expenses) {
             if (expense.getDate().equals(date)

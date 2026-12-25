@@ -1,9 +1,9 @@
 package org.example;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.logging.Level;
+import org.example.Commands.*;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.logging.Logger;
 
 
@@ -12,113 +12,83 @@ public class Main {
     private static final Logger logger = Logger.getLogger(Main.class.getName());
 
     public static void main(String[] args) {
+        String usage = "Usage: java -jar diaxeiristis.jar data "
+                + "check | split yyyy-MM | statement yyyy-MM flatId | debts yyyy-MM";
 
         if (args.length < 2) {
-            System.out.println(
-                    "Usage: java -jar diaxeiristis.jar data check | " +
-                            "data split yyyy-MM | " +
-                            "data statement yyyy-MM flatId | " +
-                            "data debts yyyy-MM"
-            );
+            System.err.println(usage);
             return;
         }
 
-        // Reading and store data from every file
-        String flatsFile = "flats.csv";
-        String paymentsFile = "payments.csv";
-        String expensesDirectory = "expenses";
+        // 1. Ποια εντολή ζητήθηκε
+        Command command = null;
+
+        switch (args[1]) {
+            case "check":
+                if (args.length == 2) command = new Check();
+                break;
+            case "split":
+                if (args.length == 3) {
+                    String month = args[2];
+
+                    if (!month.matches("\\d{4}-(0[1-9]|1[0-2])")) {
+                        System.err.println("Ο μήνας πρέπει να έχει τη μορφή yyyy-MM: " + month);
+                        return;
+                    }
+
+                    Path expenseFile = Path.of(args[0], "expenses", month + ".csv");
+                    if (!Files.isRegularFile(expenseFile)) {
+                        System.err.println("Δεν υπάρχει το αρχείο " + expenseFile);
+                        return;
+                    }
+
+                    command = new Split(month);
+                }
+                break;
+            case "statement":
+                if (args.length == 4) {
+                    if (!validMonth(args[0], args[2])) return;
+                    command = new Statement(args[2], args[3]);
+                }
+                break;
+            case "debts":
+                //if (args.length == 3) command = new Debts(args[2]);
+                break;
+        }
+
+        if (command == null) {
+            System.err.println(usage);
+            return;
+        }
+
+        // 2. Διάβασμα δεδομένων
+        Path folder = Path.of(args[0]);
+        if (!Files.isDirectory(folder)) {
+            System.err.println("Δεν υπάρχει ο φάκελος δεδομένων: " + args[0]);
+            return;
+        }
 
         CSVReader reader = new CSVReader();
         Factory factory = new Factory();
 
-        try {
-            processFile(reader, flatsFile, paymentsFile, expensesDirectory, factory);
-        } catch (Exception e) {
-            logger.log(Level.SEVERE,
-                    "Error processing file: " + flatsFile, e);
-        }
+        reader.readFlats(folder, factory);      // πρώτα τα διαμερίσματα
+        reader.readAllExpenses(folder, factory);
+        reader.readPayments(folder, factory);
 
-        String command = args[1];
-
-
-        // Έλεγχος ορισμάτων ανάλογα με την εντολή
-        switch (command) {
-            case "check":
-                if (args.length != 2) {
-                    System.out.println("Usage: data check");
-                    return;
-                }
-                break;
-            case "split":
-                if (args.length != 3) {
-                    System.err.println("Usage: java -jar diaxeiristis.jar data split yyyy-mm");
-                    return;
-                }
-
-                String month = args[2];
-                System.out.println(month);
-
-                Split split = new Split();
-                List<Expense> monthlyExpenses = new ArrayList<>();
-
-                split.createShares(factory.getFlats(), factory.getExpenses());
-                split.distributeAllShares(factory.getFlats(), factory.getExpenses());
-
-                int i = 0;
-                for (Expense expense : factory.getExpenses()) {
-                    split.setFlatOrder(new DescendingOrder(i));
-
-                    if (expense.getDate().startsWith(month)) {
-                        monthlyExpenses.add(expense);
-                    }
-                    split.showResults(factory.getFlats(),expense);
-                    i++;
-                }
-                break;
-                    //
-                    //            case "statement":
-                    //                if (args.length != 4) {
-                    //                    System.out.println("Usage: data statement yyyy-MM flatId");
-                    //                    return;
-                    //                }
-                    //                month = args[2];
-                    //                flatId = args[3];
-                    //                break;
-                    //
-                    //            case "debts":
-                    //                if (args.length != 3) {
-                    //                    System.out.println("Usage: data debts yyyy-MM");
-                    //                    return;
-                    //                }
-                    //                month = args[2];
-                    //                break;
-            }
-
-        }
-
-        private static void processFile (CSVReader reader, String flatsFile, String paymentsFile, String
-        expensesDirectory, Factory factory) throws Exception {
-            // Ανάγνωση αρχείων
-            reader.readFlats(flatsFile, factory);
-            reader.readPayments(paymentsFile, factory);
-            reader.readExpensesDirectory(expensesDirectory, factory);
-
-            List<Flat> flats = factory.getFlats();
-            List<Payment> payments = factory.getPayments();
-            List<Expense> expenses = factory.getExpenses();
-
-            /// Εμφάνιση διαμερισμάτων
-            //for (Flat flat : flats) {
-            // System.out.println(flat);
-            // }
-            //
-            /// Εμφανιση payments
-            // for (Payment payment : payments) {
-            //   System.out.println(payment);
-            // }
-            //  // Εμφανιση expenses
-            //  for (Expense expense : expenses) {
-            //     System.out.println(expense);
-            //    }
-        }
+        // 3. Έλεγχος και εκτέλεση
+        new ValidatingCommand(command, reader.getErrors())
+                .execute(factory.getFlats(), factory.getExpenses(), factory.getPayments());
     }
+
+    private static boolean validMonth(String folder, String month) {
+        if (!month.matches("\\d{4}-(0[1-9]|1[0-2])")) {
+            System.err.println("Ο μήνας πρέπει να έχει τη μορφή yyyy-MM: " + month);
+            return false;
+        }
+        if (!Files.isRegularFile(Path.of(folder, "expenses", month + ".csv"))) {
+            System.err.println("Δεν υπάρχουν έξοδα για τον μήνα " + month);
+            return false;
+        }
+        return true;
+    }
+}

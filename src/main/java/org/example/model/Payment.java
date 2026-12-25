@@ -1,25 +1,27 @@
-package org.example;
+package org.example.model;
+
+import java.time.LocalDate;
 
 public class Payment {
-    private String date;
+    private LocalDate date;
     private String apartment_id;
-    private Double cost;
+    private Long cost;
 
     public Payment() {
     }
 
-    public Payment(String date, String apartment_id, Double cost) {
+    public Payment(LocalDate date, String apartment_id, Long cost) {
         this.date = date;
         this.apartment_id = apartment_id;
         this.cost = cost;
     }
 
     //Getters and Setters
-    public String getDate() {
+    public LocalDate getDate() {
         return date;
     }
 
-    public void setDate(String date) {
+    public void setDate(LocalDate date) {
         this.date = date;
     }
 
@@ -31,11 +33,11 @@ public class Payment {
         this.apartment_id = apartment_id;
     }
 
-    public Double getCost() {
+    public Long getCost() {
         return cost;
     }
 
-    public void setCost(Double cost) {
+    public void setCost(Long cost) {
         this.cost = cost;
     }
 

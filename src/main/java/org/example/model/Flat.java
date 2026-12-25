@@ -1,4 +1,4 @@
-package org.example;
+package org.example.model;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +12,8 @@ public class Flat {
     private Milimeters generalMilimeters;
     private Milimeters elevatorMilimeters;
     private Milimeters heatMilimeters;
-    private List<Expense> expenses;
+
+    private List<Share> shares;
 
     public Flat() { }
 
@@ -24,7 +25,7 @@ public class Flat {
         this.generalMilimeters = generalMilimeters;
         this.elevatorMilimeters = elevatorMilimeters;
         this.heatMilimeters = heatMilimeters;
-        expenses = new ArrayList<>();
+        shares = new ArrayList<>();
     }
 
     // Getters and Setters
@@ -84,11 +85,20 @@ public class Flat {
         this.heatMilimeters = heatMilimeters;
     }
 
-    public void addExpense(Expense expense) {
-        expenses.add(expense);
+    public void addShare(Share share) {
+        shares.add(share);
     }
 
-    public List<Expense> getExpenses() {return expenses;}
+    public List<Share> getShares() {return shares;}
+    public void clearShares() { shares.clear(); }
+
+    // στην κλάση Flat
+    public Person getPayer(String role) {
+        if (role.equals("ΕΝΟΙΚΟΣ") && renter != null) {
+            return renter;
+        }
+        return owner;   // ΙΔΙΟΚΤΗΤΗΣ, ή δεν υπάρχει ένοικος
+    }
 
     @Override
     public String toString() {
@@ -100,7 +110,13 @@ public class Flat {
                 ", generalMilimeters=" + generalMilimeters +
                 ", elevatorMilimeters=" + elevatorMilimeters +
                 ", heatMilimeters=" + heatMilimeters +
-                ", expenses=" + expenses +
+                ", sharess=" + shares +
                 '}';
     }
-}
+
+    //|------------ flat
+    //              |-----|-----|
+    //              |           |
+    //            expense1     share1
+    //            expense2     share1
+ }

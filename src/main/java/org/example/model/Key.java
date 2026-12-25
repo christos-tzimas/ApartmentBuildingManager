@@ -1,4 +1,6 @@
-package org.example;
+package org.example.model;
+
+import org.example.*;
 
 public class Key {
 
@@ -30,7 +32,7 @@ public class Key {
                     String apartmentId = name.substring("ΔΙΑΜΕΡΙΣΜΑ:".length());
                     this.splitingStrategy = new ApartmentCosts(apartmentId);
                 } else {
-                    throw new IllegalArgumentException("Unknown key: " + name);
+                    this.splitingStrategy = null;
                 }
         }
     }
